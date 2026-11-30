@@ -12,4 +12,4 @@
 
 ## 目录
 - `hello_llm.py` 第一次 API 调用
-- `structured_output.py` 结构化输出示例
+- `structured_output.py` 结构化输出示例（待补）
