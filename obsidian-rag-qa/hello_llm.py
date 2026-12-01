@@ -20,7 +20,7 @@ def ask(question:str) ->str:
     json={
       "model":MODEL,
       "messages":[
-        {"role":"system","content":"用一句话回答；若不确定就说不知道"},
+        {"role":"system","content":"回答不超过 15 个汉字，超出即失败"},
         {"role":"user","content":question}
       ],
       "temperature":0.3,
