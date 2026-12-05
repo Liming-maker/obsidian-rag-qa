@@ -1,5 +1,5 @@
 import os, json
-from pathlib import Path
+from pathlib import Path #引入路径工具，作用是把路径变为对象然后调用对象方法来对文件进行处理
 
 VAULT = Path(os.getenv("OBSIDIAN_VAULT", "./notes"))   # 指向笔记目录
 OUT = Path("chunks.jsonl")
