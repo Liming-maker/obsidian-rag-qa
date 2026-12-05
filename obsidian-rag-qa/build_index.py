@@ -19,7 +19,7 @@ col.add(
 )
 print("已入库切片：",col.count())
 
-res=col.query(query_texts=["我的笔记里关于rag记了什么","我的笔记里关于找工作都有哪些内容"],n_results=3)
+res=col.query(query_texts=["我的笔记里关于rag记了什么"],n_results=3)
 
-for doc,meta in zip(res["documents"][1],res["metadatas"][1]): #这里是0的原因是因为query可以传好多组问题，是按照序号排列的，所以需要加个0表示回答的第一个问题
+for doc,meta in zip(res["documents"][0],res["metadatas"][0]): #这里是0的原因是因为query可以传好多组问题，是按照序号排列的，所以需要加个0表示回答的第一个问题
   print(meta["source"],"|",doc[:80])
