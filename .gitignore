@@ -227,3 +227,9 @@ notes/
 chunks.jsonl
 
 chroma_db/
+
+.env
+venv/
+.venv/
+__pycache__/
+*.pyc
