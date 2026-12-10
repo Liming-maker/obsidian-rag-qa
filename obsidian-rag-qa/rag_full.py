@@ -1,0 +1,174 @@
+#W2-2 + W2-3 + W2-4 合并：切片(chunk_notes.py) -> ChromaDB 建库(build_index.py) -> 检索 -> 拼 prompt -> 调模型 -> 校验
+# 检索只用 chromadb，无开关、无关键词兜底
+
+import os
+import re
+import sys
+import json
+from pathlib import Path
+
+import requests
+import chromadb
+
+from dotenv import load_dotenv
+load_dotenv()
+#使用dotenv来读取.env中的虚拟环境变量的值
+
+# --------- 配置 ---------
+
+NOTES_DIR=Path(os.getenv("OBSIDIAN_NOTES","./notes"))
+CHUNK_FILE=Path("./chunks.jsonl")
+DB_PATH="./chroma_db"
+COLLECTION="notes"
+TOP_K=3
+
+API_KEY=os.getenv("DEEPSEEK_API_KEY")
+BASE_URL=os.getenv("DEEPSEEK_BASE_URL")
+MODEL=os.getenv("DEEPSEEK_MODEL")
+
+# ---------- prompt：system 只放规则，user 放片段与问题 ----------
+SYSTEM_RULES = """你是一个只依据给定笔记片段回答的助手。
+规则：
+1. 只能使用【笔记片段】里的信息，不得使用片段之外的知识。
+2. 每个结论后必须标注来源，格式严格为 [来源: 文件路径]，路径必须原样抄自片段标注。
+3. 若片段中没有能回答问题的信息，只输出一句话：「我的笔记里没有相关内容」，不要解释、不要推测、不要补充。
+4. 不要复述问题，不要写开场白或总结。"""
+ABSTAIN = "我的笔记里没有相关内容"
+
+# ---------- 1) 切片：读 ./notes 下所有 .md，按标题切，保留 source ----------
+def build_chunks():
+  files=list(NOTES_DIR.rglob("*.md"))
+  if not files:
+    raise FileNotFoundError(f"{NOTES_DIR} 下没有 .md 笔记：先复制 5-10 篇进去")
+  chunks=[]
+  for p in files:
+    lines=p.read_text(encoding="utf-8").splitlines()
+    title,buf="开头",[]
+    for line in lines:
+      if line.startswith("#"):
+        text="\n".join(buf).strip()
+        if(len(text)>20):
+          chunks.append({"title":title,"text":text,"source":str(p)})
+        title,buf=line.lstrip("# ").strip(),[]
+      else:
+        buf.append(line)
+    text="\n".join(buf).strip()
+    if len(text)>20:
+      chunks.append({"title":title,"text":text,"source":str(p)})
+  if not chunks:
+    raise ValueError("切片为空：笔记太短或者只有标题")
+  with CHUNK_FILE.open("w",encoding="utf-8") as f:
+    for c in chunks:
+      f.write(json.dumps(c,ensure_ascii=False) + "\n")
+  print(f"[1/4] 切片：{len(files)} 篇笔记 -> {len(chunks)} 个切片 -> {CHUNK_FILE}")
+  return chunks
+
+# ---------- 2) ChromaDB 建库：命令行每次重建；Web 服务复用 ----------
+
+def init_db(rebuild=False):
+  client=chromadb.PersistentClient(path=DB_PATH)
+  if rebuild:
+    try:
+      client.delete_collection(COLLECTION)
+    except Exception:
+      pass
+    col=client.create_collection(COLLECTION)
+    chunks=build_chunks()
+    col.add(
+      ids=[f"chunk-{i}" for i in range(len(chunks))],
+      documents=[c["text"] for c in chunks],
+      metadatas=[{"title":c["title"],"source":c["source"]}for c in chunks]
+    )
+    print(f"[2/4] ChromaDB 建库完成：collection={COLLECTION}")
+  else:
+    try:
+      col=client.get_collection(COLLECTION)
+      print("[2/4] 复用已有 ChromaDB 向量库")
+    except Exception:
+      print("[2/4] 未找到向量库，转为全量建库")
+      return init_db(rebuild=True)
+  print(f"      当前切片数：{col.count()}")
+  return col
+
+# ---------- 3) 向量检索 Top-K ----------
+
+def retrieve(col,question,k=TOP_K):
+  n=min(col.count(),k)
+  if n == 0:
+     return []
+  res= col.query(query_texts=[question],n_results=n)
+  return [
+    {"text":d,"source":m["source"]}
+    for d,m in zip(res["documents"][0],res["metadatas"][0])
+  ]
+
+# ---------- 4) 拼 prompt ----------
+def build_messages(question,hits):
+  chunks_text = "\n\n".join(
+      f"[片段 {i + 1}]\n来源: {h['source']}\n{h['text']}"
+      for i, h in enumerate(hits)
+  )
+  user_content = f"【笔记片段】\n{chunks_text}\n\n【问题】\n{question}"
+  return [
+      {"role": "system", "content": SYSTEM_RULES},
+      {"role": "user", "content": user_content},
+  ]
+
+# ---------- 5) 校验：不信任模型输出 ----------
+
+def verify(answer,hits):
+  valid={s["source"].strip() for s in hits}
+  cited=[s.strip() for s in re.findall(r"\[来源[:：]\s*([^\]]+)\]",answer)]
+  if ABSTAIN in answer:
+    return {"ok":len(answer)<30,"abstain":True,"cited":[],
+           "notes":"正确拒答" if len(answer)<30 else "拒答了但夹带多余内容" 
+    }
+  if not cited:
+    return{"ok":False,"abstain":False,"cited":[],
+           "notes":"回答缺少 [来源: ...] 标注，判为不合格"
+    }
+  bogus=[s for s in cited if s not in valid]
+  return{
+    "ok":not bogus,"abstain":False,"cited":cited,
+    "notes":"来源全部命中召回集" if not bogus else f"模型编造了路径：{bogus}"
+  }
+
+# ---------- 6) 主链路 ----------
+def ask(col,question):
+  hits = retrieve(col,question)
+  print(f"[3/4] 召回 {len(hits)} 个片段：{[h['source'] for h in hits]}")
+  if not hits:
+    return {"answer": ABSTAIN, "sources": [],
+                "check": {"ok": True, "abstained": True, "cited": [], "note": "无召回片段，直接拒答"}}
+  r = requests.post(
+    f"{BASE_URL.rstrip('/')}/chat/completions",
+    headers={
+      "Authorization":f"Bearer {API_KEY}",
+      "Content-Type":"application/json"
+    },
+    json={
+      "model":MODEL,
+      "messages":build_messages(question,hits),
+      "temperature":0.2
+    },
+    timeout=30,
+  )
+  print("上游状态码：",r.status_code)
+  if r.status_code !=200:
+    print("报错原文：",r.text[:500]),
+    r.raise_for_status()
+  answer=r.json()["choices"][0]["message"]["content"].strip()
+  return {"answer": answer, "sources": [h["source"] for h in hits], "check": verify(answer, hits)}
+
+
+#     main
+def main():
+  q = sys.argv[1] if len(sys.argv)>1 else "我的笔记里关于rag记了什么"
+  col = init_db(rebuild=True)
+  result=ask(col,q)
+  print("\n原文：",result["answer"])
+  print("\n来源：",result["sources"])
+  print("\n校验：",result["check"])
+
+if __name__ == "__main__":
+  main()
