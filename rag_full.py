@@ -139,7 +139,7 @@ def ask(col,question):
   print(f"[3/4] 召回 {len(hits)} 个片段：{[h['source'] for h in hits]}")
   if not hits:
     return {"answer": ABSTAIN, "sources": [],
-                "check": {"ok": True, "abstained": True, "cited": [], "note": "无召回片段，直接拒答"}}
+        "check": {"ok": True, "abstain": True, "cited": [], "notes": "无召回片段，直接拒答"}}
   r = requests.post(
     f"{BASE_URL.rstrip('/')}/chat/completions",
     headers={
