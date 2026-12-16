@@ -1,0 +1,30 @@
+{"id": 1, "question": "我的笔记里关于找工作记了什么", "expected_source": "notes\\2026-11-20 调研资料备查.md", "expected_keywords": ["岗位", "薪资"]}
+{"id": 2, "question": "W1 陪跑任务卡里 AI Coding 那条记了什么", "expected_source": "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md", "expected_keywords": ["验证", "修正"]}
+{"id": 3, "question": "我的笔记里关于 n8n 等工具对比记了什么", "expected_source": "notes\\2026-11-20 调研资料备查.md", "expected_keywords": ["n8n", "自托管"]}
+{"id": 4, "question": "我的笔记里关于三个方向的总结论是什么", "expected_source": "notes\\2026-11-20 调研资料备查.md", "expected_keywords": ["技能底座", "职业主线"]}
+{"id": 5, "question": "我的笔记里关于 AI 自动化的标准五段链路记了什么", "expected_source": "notes\\2026-11-20 调研资料备查.md", "expected_keywords": ["触发", "通知"]}
+{"id": 6, "question": "W1 陪跑任务卡里关于 API key 的安全红线记了什么", "expected_source": "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md", "expected_keywords": ["环境变量", ".gitignore"]}
+{"id": 7, "question": "W1 陪跑任务卡里报错速查表关于 401 记了什么", "expected_source": "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md", "expected_keywords": ["401", "Bearer"]}
+{"id": 8, "question": "W1 陪跑任务卡里离线 mock 兜底是怎么处理的", "expected_source": "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md", "expected_keywords": ["离线 mock", "ask"]}
+{"id": 9, "question": "W2 任务卡里 W1 验收结论是什么", "expected_source": "notes\\2026-11-29 AI应用开发W1验收与W2任务卡.md", "expected_keywords": ["通过", "掉队预案"]}
+{"id": 10, "question": "W2 任务卡里关于 3 版提示词的发现是什么", "expected_source": "notes\\2026-11-29 AI应用开发W1验收与W2任务卡.md", "expected_keywords": ["约束", "结构化输出"]}
+{"id": 11, "question": "W2 任务卡里为什么取消每日打卡", "expected_source": "notes\\2026-11-29 AI应用开发W1验收与W2任务卡.md", "expected_keywords": ["打卡", "3 行"]}
+{"id": 12, "question": "W2 任务卡里引用溯源与拒答兜底的规则是什么", "expected_source": "notes\\2026-11-29 AI应用开发W1验收与W2任务卡.md", "expected_keywords": ["来源", "我的笔记里没有相关内容"]}
+{"id": 13, "question": "W2 任务卡里选 Chroma 建库的理由是什么", "expected_source": "notes\\2026-11-29 AI应用开发W1验收与W2任务卡.md", "expected_keywords": ["Chroma", "embedding"]}
+{"id": 14, "question": "W2 任务卡里前后端联调关于跨域怎么避坑", "expected_source": "notes\\2026-11-29 AI应用开发W1验收与W2任务卡.md", "expected_keywords": ["跨域", "StaticFiles"]}
+{"id": 15, "question": "一个月学习规划里 W3 那一周要交付什么", "expected_source": "notes\\2026-11-22 AI应用开发一个月学习规划与大纲.md", "expected_keywords": ["评测", "流式输出"]}
+{"id": 16, "question": "学习大纲里评测闭环对应的 JD 覆盖率是多少", "expected_source": "notes\\2026-11-22 AI应用开发一个月学习规划与大纲.md", "expected_keywords": ["33.7%", "对比表"]}
+{"id": 17, "question": "掉队时的 MVP 降级版最低要交哪些东西", "expected_source": "notes\\2026-11-22 AI应用开发一个月学习规划与大纲.md", "expected_keywords": ["命令行 RAG 脚本", "README"]}
+{"id": 18, "question": "作品集方案里 P1 主打项目是什么", "expected_source": "notes\\2026-11-22 AI应用开发作品集方案.md", "expected_keywords": ["Obsidian", "RAG"]}
+{"id": 19, "question": "作品集方案里 P1 的评测报告要记录哪些指标", "expected_source": "notes\\2026-11-22 AI应用开发作品集方案.md", "expected_keywords": ["召回率", "幻觉率"]}
+{"id": 20, "question": "求职简历骨架里说要先补齐哪 3 项信息", "expected_source": "notes\\2026-11-22 AI应用开发求职简历.md", "expected_keywords": ["是否应届", "最高学历"]}
+{"id": 21, "question": "简历关键词命中对照表里覆盖率最高的是哪个词", "expected_source": "notes\\2026-11-22 AI应用开发求职简历.md", "expected_keywords": ["Agent", "84.3%"]}
+{"id": 22, "question": "抖音翻唱选题参考里关于粉丝量和点赞增量记了什么", "expected_source": "notes\\2026-11-28 抖音翻唱选题参考.md", "expected_keywords": ["弱相关", "内容形态"]}
+{"id": 23, "question": "抖音翻唱选题参考里数据可信度 A/B/C 怎么分级", "expected_source": "notes\\2026-11-28 抖音翻唱选题参考.md", "expected_keywords": ["飞瓜", "仅作线索"]}
+{"id": 24, "question": "翻唱选题参考里可复用的爆款结构有哪些", "expected_source": "notes\\2026-11-28 抖音翻唱选题参考.md", "expected_keywords": ["老歌", "情绪钩子"]}
+{"id": 25, "question": "记录索引里规则说记录统一存在哪、怎么命名", "expected_source": "notes\\00 WorkBuddy 记录索引.md", "expected_keywords": ["workbuddy content", "YYYY-MM-DD"]}
+{"id": 26, "question": "记录索引里说这个文件夹为什么在 Obsidian 里看不到", "expected_source": "notes\\00 WorkBuddy 记录索引.md", "expected_keywords": ["平级", "打开文件夹作为库"]}
+{"id": 27, "question": "我的笔记里关于考研英语复习计划记了什么", "expected_source": "none", "expected_keywords": []}
+{"id": 28, "question": "我的笔记里关于健身增肌食谱和训练计划记了什么", "expected_source": "none", "expected_keywords": []}
+{"id": 29, "question": "我的笔记里关于股票实盘交易和持仓盈亏记了什么", "expected_source": "none", "expected_keywords": []}
+{"id": 30, "question": "我的笔记里关于租房合同违约条款记了什么", "expected_source": "none", "expected_keywords": []}
