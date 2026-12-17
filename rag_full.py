@@ -43,6 +43,12 @@ def build_chunks():
   chunks=[]
   for p in files:
     lines=p.read_text(encoding="utf-8").splitlines()
+
+    if lines and lines[0].strip() == "---":
+      end = next((i for i, l in enumerate(lines[1:], 1) if l.strip() == "---"), None)
+      if end:
+        lines = lines[end + 1:]        # 丢掉 --- 到 --- 之间的元数据
+        
     title,buf="开头",[]
     for line in lines:
       if line.startswith("#"):
