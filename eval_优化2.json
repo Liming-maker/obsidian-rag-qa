@@ -1,0 +1,341 @@
+{
+  "metrics": {
+    "label": "优化2",
+    "n": 30,
+    "召回命中率": 0.7,
+    "答案相关性": 0.267,
+    "拒答正确率": 0.4
+  },
+  "badcases": [
+    {
+      "id": 1,
+      "q": "我的笔记里关于找工作记了什么",
+      "answer": "- 已排除作为一个目标的一类岗位：岗位真实存在，但不是独立的“岗位族”；高薪档够不着入门者；技能绑定华为生态，与“技能能解决日常琐事”的目的不符 [来源: notes\\2026-11-20 调研资料备查.md]。\n- 最契合“技能能解决日常",
+      "hit": true,
+      "rel": false,
+      "abstain_ok": true,
+      "sources": [
+        "notes\\冯祎涵个人简介.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\00 WorkBuddy 记录索引.md",
+        "notes\\2026-11-20 调研资料备查.md"
+      ]
+    },
+    {
+      "id": 3,
+      "q": "我的笔记里关于 n8n 等工具对比记了什么",
+      "answer": "我的笔记里没有相关内容",
+      "hit": true,
+      "rel": false,
+      "abstain_ok": false,
+      "sources": [
+        "notes\\冯祎涵个人简介.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\00 WorkBuddy 记录索引.md",
+        "notes\\2026-11-20 调研资料备查.md"
+      ]
+    },
+    {
+      "id": 4,
+      "q": "我的笔记里关于三个方向的总结论是什么",
+      "answer": "我的笔记里没有相关内容",
+      "hit": true,
+      "rel": false,
+      "abstain_ok": false,
+      "sources": [
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\冯祎涵个人简介.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\00 WorkBuddy 记录索引.md",
+        "notes\\2026-11-20 调研资料备查.md"
+      ]
+    },
+    {
+      "id": 5,
+      "q": "我的笔记里关于 AI 自动化的标准五段链路记了什么",
+      "answer": "我的笔记里没有相关内容",
+      "hit": true,
+      "rel": false,
+      "abstain_ok": false,
+      "sources": [
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\00 WorkBuddy 记录索引.md",
+        "notes\\2026-11-22 AI应用开发一个月学习规划与大纲.md"
+      ]
+    },
+    {
+      "id": 6,
+      "q": "W1 陪跑任务卡里关于 API key 的安全红线记了什么",
+      "answer": "「把 API key 写进代码或提交」列为「不做」事项，原因是「安全红线」 [来源: notes\\2026-11-23 AI应用开发W1陪跑任务卡.md]",
+      "hit": true,
+      "rel": false,
+      "abstain_ok": true,
+      "sources": [
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md",
+        "notes\\2026-11-22 AI应用开发一个月学习规划与大纲.md",
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md",
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md",
+        "notes\\2026-11-20 调研资料备查.md"
+      ]
+    },
+    {
+      "id": 7,
+      "q": "W1 陪跑任务卡里报错速查表关于 401 记了什么",
+      "answer": "我的笔记里没有相关内容",
+      "hit": true,
+      "rel": false,
+      "abstain_ok": false,
+      "sources": [
+        "notes\\2026-11-22 AI应用开发一个月学习规划与大纲.md",
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md",
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md",
+        "notes\\2026-11-29 AI应用开发W1验收与W2任务卡.md",
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md"
+      ]
+    },
+    {
+      "id": 9,
+      "q": "W2 任务卡里 W1 验收结论是什么",
+      "answer": "我的笔记里没有相关内容",
+      "hit": true,
+      "rel": false,
+      "abstain_ok": false,
+      "sources": [
+        "notes\\2026-11-22 AI应用开发一个月学习规划与大纲.md",
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md",
+        "notes\\2026-11-29 AI应用开发W1验收与W2任务卡.md",
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md",
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md"
+      ]
+    },
+    {
+      "id": 10,
+      "q": "W2 任务卡里关于 3 版提示词的发现是什么",
+      "answer": "我的笔记里没有相关内容",
+      "hit": false,
+      "rel": false,
+      "abstain_ok": false,
+      "sources": [
+        "notes\\2026-11-22 AI应用开发一个月学习规划与大纲.md",
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-22 AI应用开发一个月学习规划与大纲.md",
+        "notes\\2026-11-20 调研资料备查.md"
+      ]
+    },
+    {
+      "id": 11,
+      "q": "W2 任务卡里为什么取消每日打卡",
+      "answer": "我的笔记里没有相关内容",
+      "hit": true,
+      "rel": false,
+      "abstain_ok": false,
+      "sources": [
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-29 AI应用开发W1验收与W2任务卡.md",
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md",
+        "notes\\00 WorkBuddy 记录索引.md",
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md"
+      ]
+    },
+    {
+      "id": 12,
+      "q": "W2 任务卡里引用溯源与拒答兜底的规则是什么",
+      "answer": "W2-4 卡片的要求是：引用溯源——答案里附上来源笔记路径；兜底——「资料里没有就拒答」，产出为提示词 v2 [来源: notes\\2026-11-22 AI应用开发一个月学习规划与大纲.md]。\n\nW1 的任务卡中也说明，这部分是为 W2",
+      "hit": true,
+      "rel": false,
+      "abstain_ok": true,
+      "sources": [
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md",
+        "notes\\2026-11-29 AI应用开发W1验收与W2任务卡.md",
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md",
+        "notes\\2026-11-22 AI应用开发一个月学习规划与大纲.md",
+        "notes\\00 WorkBuddy 记录索引.md"
+      ]
+    },
+    {
+      "id": 14,
+      "q": "W2 任务卡里前后端联调关于跨域怎么避坑",
+      "answer": "我的笔记里没有相关内容",
+      "hit": true,
+      "rel": false,
+      "abstain_ok": false,
+      "sources": [
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md",
+        "notes\\2026-11-22 AI应用开发一个月学习规划与大纲.md",
+        "notes\\2026-11-29 AI应用开发W1验收与W2任务卡.md",
+        "notes\\00 WorkBuddy 记录索引.md",
+        "notes\\2026-11-20 调研资料备查.md"
+      ]
+    },
+    {
+      "id": 15,
+      "q": "一个月学习规划里 W3 那一周要交付什么",
+      "answer": "我的笔记里没有相关内容",
+      "hit": false,
+      "rel": false,
+      "abstain_ok": false,
+      "sources": [
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\00 WorkBuddy 记录索引.md",
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md",
+        "notes\\00 WorkBuddy 记录索引.md"
+      ]
+    },
+    {
+      "id": 16,
+      "q": "学习大纲里评测闭环对应的 JD 覆盖率是多少",
+      "answer": "我的笔记里没有相关内容",
+      "hit": false,
+      "rel": false,
+      "abstain_ok": false,
+      "sources": [
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-22 AI应用开发作品集方案.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\00 WorkBuddy 记录索引.md"
+      ]
+    },
+    {
+      "id": 17,
+      "q": "掉队时的 MVP 降级版最低要交哪些东西",
+      "answer": "我的笔记里没有相关内容",
+      "hit": false,
+      "rel": false,
+      "abstain_ok": false,
+      "sources": [
+        "notes\\00 WorkBuddy 记录索引.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-22 AI应用开发作品集方案.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-20 调研资料备查.md"
+      ]
+    },
+    {
+      "id": 19,
+      "q": "作品集方案里 P1 的评测报告要记录哪些指标",
+      "answer": "我的笔记里没有相关内容",
+      "hit": true,
+      "rel": false,
+      "abstain_ok": false,
+      "sources": [
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-22 AI应用开发作品集方案.md",
+        "notes\\00 WorkBuddy 记录索引.md",
+        "notes\\2026-11-22 AI应用开发作品集方案.md",
+        "notes\\2026-11-22 AI应用开发作品集方案.md"
+      ]
+    },
+    {
+      "id": 20,
+      "q": "求职简历骨架里说要先补齐哪 3 项信息",
+      "answer": "我的笔记里没有相关内容",
+      "hit": false,
+      "rel": false,
+      "abstain_ok": false,
+      "sources": [
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md",
+        "notes\\00 WorkBuddy 记录索引.md"
+      ]
+    },
+    {
+      "id": 21,
+      "q": "简历关键词命中对照表里覆盖率最高的是哪个词",
+      "answer": "我的笔记里没有相关内容",
+      "hit": true,
+      "rel": false,
+      "abstain_ok": false,
+      "sources": [
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-22 AI应用开发求职简历.md"
+      ]
+    },
+    {
+      "id": 22,
+      "q": "抖音翻唱选题参考里关于粉丝量和点赞增量记了什么",
+      "answer": "我的笔记里没有相关内容",
+      "hit": false,
+      "rel": false,
+      "abstain_ok": false,
+      "sources": [
+        "notes\\00 WorkBuddy 记录索引.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-29 AI应用开发W1验收与W2任务卡.md",
+        "notes\\2026-11-22 AI应用开发一个月学习规划与大纲.md",
+        "notes\\2026-11-20 调研资料备查.md"
+      ]
+    },
+    {
+      "id": 23,
+      "q": "抖音翻唱选题参考里数据可信度 A/B/C 怎么分级",
+      "answer": "我的笔记里没有相关内容",
+      "hit": false,
+      "rel": false,
+      "abstain_ok": false,
+      "sources": [
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-29 AI应用开发W1验收与W2任务卡.md",
+        "notes\\00 WorkBuddy 记录索引.md"
+      ]
+    },
+    {
+      "id": 24,
+      "q": "翻唱选题参考里可复用的爆款结构有哪些",
+      "answer": "我的笔记里没有相关内容",
+      "hit": false,
+      "rel": false,
+      "abstain_ok": false,
+      "sources": [
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\00 WorkBuddy 记录索引.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\冯祎涵个人简介.md"
+      ]
+    },
+    {
+      "id": 25,
+      "q": "记录索引里规则说记录统一存在哪、怎么命名",
+      "answer": "我的笔记里没有相关内容",
+      "hit": false,
+      "rel": false,
+      "abstain_ok": false,
+      "sources": [
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md",
+        "notes\\2026-11-20 调研资料备查.md",
+        "notes\\2026-11-20 调研资料备查.md"
+      ]
+    },
+    {
+      "id": 26,
+      "q": "记录索引里说这个文件夹为什么在 Obsidian 里看不到",
+      "answer": "因为该文件夹不在 Obsidian 笔记库里：你的 Obsidian 库是 `E:\\Obsidian\\我的前端技能树`，而这个文件夹与它平级、都位于 `E:\\Obsidian\\` 下，Obsidian 只索引自己库内的文件，所以直接打开 O",
+      "hit": true,
+      "rel": false,
+      "abstain_ok": true,
+      "sources": [
+        "notes\\00 WorkBuddy 记录索引.md",
+        "notes\\2026-11-23 AI应用开发W1陪跑任务卡.md",
+        "notes\\00 WorkBuddy 记录索引.md",
+        "notes\\2026-11-29 AI应用开发W1验收与W2任务卡.md",
+        "notes\\00 WorkBuddy 记录索引.md"
+      ]
+    }
+  ]
+}

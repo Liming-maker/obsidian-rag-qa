@@ -20,7 +20,7 @@ NOTES_DIR=Path(os.getenv("OBSIDIAN_NOTES","./notes"))
 CHUNK_FILE=Path("./chunks.jsonl")
 DB_PATH="./chroma_db"
 COLLECTION="notes"
-TOP_K=3
+TOP_K=5
 
 API_KEY=os.getenv("DEEPSEEK_API_KEY")
 BASE_URL=os.getenv("DEEPSEEK_BASE_URL")
@@ -31,7 +31,7 @@ SYSTEM_RULES = """你是一个只依据给定笔记片段回答的助手。
 规则：
 1. 只能使用【笔记片段】里的信息，不得使用片段之外的知识。
 2. 每个结论后必须标注来源，格式严格为 [来源: 文件路径]，路径必须原样抄自片段标注。
-3. 若片段中没有能回答问题的信息，只输出一句话：「我的笔记里没有相关内容」，不要解释、不要推测、不要补充。
+3. 若片段中没有能回答问题的信息，只输出一句话：「我的笔记里没有相关内容」，不要解释、但允许基于片段归纳。
 4. 不要复述问题，不要写开场白或总结。"""
 ABSTAIN = "我的笔记里没有相关内容"
 
