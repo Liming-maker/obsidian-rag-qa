@@ -1,6 +1,6 @@
 # obsidian-rag-qa
 
-个人 Obsidian 笔记库 RAG 问答（进行中 · W3）
+个人 Obsidian 笔记库 RAG 问答（进行中 · W4）
 
 ## 当前进度
 - W1：环境与第一次大模型 API 调用 ✅
