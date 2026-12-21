@@ -78,7 +78,7 @@
     const answerEl = document.getElementById("answer");
     const sourceListEl = document.getElementById("sourceList");
 
-
+    // ★ 核心改动：这个函数现在处理流式响应
     async function ask() {
       const question = qInput.value.trim();
       if (!question) return;
@@ -86,26 +86,64 @@
       btn.disabled = true;
       statusEl.textContent = "检索并生成中…";
       statusEl.className = "loading";
-      resultEl.hidden = true;
+
+      // 清空上一次的结果，并立刻显示结果区域（这样流式输出时用户能看到）
+      answerEl.textContent = "";
+      sourceListEl.innerHTML = "";
+      resultEl.hidden = false;
 
       try {
-        const res = await fetch("/ask", {
+        // ★ 1. 调用流式端点（根据你的实际端点修改 URL）
+        const res = await fetch("/ask/stream", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ question }),
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
 
-        answerEl.textContent = data.answer ?? "";
-        sourceListEl.innerHTML = "";
-        (data.sources ?? []).forEach((s) => {
-          const li = document.createElement("li");
-          li.textContent = s;
-          sourceListEl.appendChild(li);
-        });
-        resultEl.hidden = false;
-        statusEl.textContent = "";
+        // ★ 2. 获取流的读取器
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';  // 用来拼接被拆碎的 SSE 消息
+
+        // ★ 3. 循环读取流
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;  // 流结束
+
+          // 解码二进制数据，并累加到 buffer
+          buffer += decoder.decode(value, { stream: true });
+
+          // 按 \n\n 分割 SSE 消息（SSE 规定每条消息以两个换行结束）
+          const parts = buffer.split('\n\n');
+          buffer = parts.pop();  // 最后一段可能不完整，留到下一次循环
+
+          for (const part of parts) {
+            if (part.startsWith('data: ')) {
+              // 去掉 'data: ' 前缀，解析 JSON
+              const jsonStr = part.slice(6);
+              const data = JSON.parse(jsonStr);
+
+              // ★ 4. 根据事件类型更新页面
+              if (data.type === 'meta') {
+                // 显示来源列表
+                sourceListEl.innerHTML = '';
+                (data.sources ?? []).forEach(s => {
+                  const li = document.createElement('li');
+                  li.textContent = s;
+                  sourceListEl.appendChild(li);
+                });
+                console.log('校验结果:', data.check);  // 校验信息打到控制台，你也可以显示在页面上
+              } else if (data.type === 'token') {
+                // 逐字追加到答案区域
+                answerEl.textContent += data.content;
+              }
+            }
+          }
+        }
+
+        statusEl.textContent = "完成";
+        statusEl.className = "";
       } catch (err) {
         statusEl.textContent = "请求失败：" + err.message;
         statusEl.className = "error";
