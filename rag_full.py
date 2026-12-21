@@ -167,7 +167,93 @@ def ask(col,question):
   return {"answer": answer, "sources": [h["source"] for h in hits], "check": verify(answer, hits)}
 
 
-#     main
+
+# ---------- 7) 流式主链路（新增） ----------
+def ask_stream(col, question):
+    """
+    流式生成器：逐步产出字典事件
+    事件类型：
+      - {"type": "sources", "sources": [...]}        # 检索到的来源列表
+      - {"type": "token", "content": "..."}          # 模型生成的一个文本片段
+      - {"type": "check", "check": {...}}            # 校验结果
+      - {"type": "error", "detail": "..."}           # 错误信息
+    """
+    # 1. 检索（同步，和原来一样）
+    hits = retrieve(col, question)
+    print(f"[3/4] 召回 {len(hits)} 个片段：{[h['source'] for h in hits]}")
+    sources = [h["source"] for h in hits]
+    
+    # 先告诉前端召回了哪些来源
+    yield {"type": "sources", "sources": sources}
+    
+    # 无召回直接拒答
+    if not hits:
+        answer = ABSTAIN
+        check = {"ok": True, "abstain": True, "cited": [], "notes": "无召回片段，直接拒答"}
+        yield {"type": "token", "content": answer}
+        yield {"type": "check", "check": check}
+        return
+    
+    # 2. 拼 prompt
+    messages = build_messages(question, hits)
+    
+    # 3. 流式调用 DeepSeek / OpenAI 兼容接口
+    try:
+        response = requests.post(
+            f"{BASE_URL.rstrip('/')}/chat/completions",
+            headers={
+                "Authorization": f"Bearer {API_KEY}",
+                "Content-Type": "application/json"
+            },
+            json={
+                "model": MODEL,
+                "messages": messages,
+                "temperature": 0.2,
+                "stream": True          # ← 关键：开启流式
+            },
+            timeout=30,
+            stream=True                # ← requests 的流式读取
+        )
+        print("上游状态码：", response.status_code)
+        if response.status_code != 200:
+            error_text = response.text[:500]
+            print("报错原文：", error_text)
+            yield {"type": "error", "detail": f"上游错误 {response.status_code}: {error_text}"}
+            return
+        
+        # 4. 逐块读取并 yield
+        full_answer = ""
+        for line in response.iter_lines():
+            if not line:
+                continue
+            # line 是 bytes，解码
+            line_str = line.decode("utf-8")
+            # SSE 格式：data: {...}
+            if line_str.startswith("data: "):
+                data_str = line_str[6:]
+                if data_str == "[DONE]":
+                    break
+                try:
+                    chunk = json.loads(data_str)
+                    delta = chunk["choices"][0]["delta"]
+                    if "content" in delta and delta["content"]:
+                        content = delta["content"]
+                        full_answer += content
+                        yield {"type": "token", "content": content}
+                except (json.JSONDecodeError, KeyError, IndexError):
+                    # 忽略解析失败的块（比如心跳）
+                    continue
+        
+        # 5. 完整答案收集完毕，做校验
+        check = verify(full_answer, hits)
+        yield {"type": "check", "check": check}
+        
+    except requests.exceptions.RequestException as e:
+        yield {"type": "error", "detail": f"请求异常: {str(e)}"}
+    except Exception as e:
+        yield {"type": "error", "detail": f"未知错误: {str(e)}"}
+
+# ----------main-------------
 def main():
   q = sys.argv[1] if len(sys.argv)>1 else "我的笔记里关于rag记了什么"
   col = init_db(rebuild=True)

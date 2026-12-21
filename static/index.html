@@ -78,7 +78,6 @@
     const answerEl = document.getElementById("answer");
     const sourceListEl = document.getElementById("sourceList");
 
-    // ★ 核心改动：这个函数现在处理流式响应
     async function ask() {
       const question = qInput.value.trim();
       if (!question) return;
@@ -87,13 +86,11 @@
       statusEl.textContent = "检索并生成中…";
       statusEl.className = "loading";
 
-      // 清空上一次的结果，并立刻显示结果区域（这样流式输出时用户能看到）
       answerEl.textContent = "";
       sourceListEl.innerHTML = "";
       resultEl.hidden = false;
 
       try {
-        // ★ 1. 调用流式端点（根据你的实际端点修改 URL）
         const res = await fetch("/ask/stream", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -101,31 +98,25 @@
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
 
-        // ★ 2. 获取流的读取器
         const reader = res.body.getReader();
         const decoder = new TextDecoder('utf-8');
-        let buffer = '';  // 用来拼接被拆碎的 SSE 消息
+        let buffer = '';
 
-        // ★ 3. 循环读取流
         while (true) {
           const { done, value } = await reader.read();
-          if (done) break;  // 流结束
+          if (done) break;
 
-          // 解码二进制数据，并累加到 buffer
           buffer += decoder.decode(value, { stream: true });
-
-          // 按 \n\n 分割 SSE 消息（SSE 规定每条消息以两个换行结束）
           const parts = buffer.split('\n\n');
-          buffer = parts.pop();  // 最后一段可能不完整，留到下一次循环
+          buffer = parts.pop();
 
           for (const part of parts) {
             if (part.startsWith('data: ')) {
-              // 去掉 'data: ' 前缀，解析 JSON
               const jsonStr = part.slice(6);
               const data = JSON.parse(jsonStr);
 
-              // ★ 4. 根据事件类型更新页面
-              if (data.type === 'meta') {
+              // ★ 根据后端真实事件类型处理
+              if (data.type === 'sources') {
                 // 显示来源列表
                 sourceListEl.innerHTML = '';
                 (data.sources ?? []).forEach(s => {
@@ -133,10 +124,19 @@
                   li.textContent = s;
                   sourceListEl.appendChild(li);
                 });
-                console.log('校验结果:', data.check);  // 校验信息打到控制台，你也可以显示在页面上
               } else if (data.type === 'token') {
-                // 逐字追加到答案区域
+                // 逐字追加答案
                 answerEl.textContent += data.content;
+              } else if (data.type === 'check') {
+                // 校验结果：打到控制台，你也可以显示在页面上
+                console.log('校验结果:', data.check);
+                // 如果想在页面显示校验，可以加一个元素：
+                // document.getElementById('checkResult').textContent = JSON.stringify(data.check);
+              } else if (data.type === 'error') {
+                // 错误处理
+                console.error('后端错误:', data.detail);
+                statusEl.textContent = "错误：" + data.detail;
+                statusEl.className = "error";
               }
             }
           }
@@ -156,7 +156,6 @@
     qInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) ask();
     });
-
   </script>
 </body>
 
