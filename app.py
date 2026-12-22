@@ -10,7 +10,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse#流式输出
+from typing import Optional,Dict,List
 
 import rag_full  # 复用你的检索+问答主链路
 
@@ -29,7 +30,7 @@ app = FastAPI(lifespan=lifespan)
 
 class AskReq(BaseModel):
     question: str
-
+    history:Optional[List[Dict[str,str]]]=None
 
 @app.get("/health")
 def health():
@@ -52,16 +53,19 @@ def ask(req: AskReq):
     }
 #这里return的是一个对象，但是在传输给前端的过程中会自己进行JSONstringify转化为json字符串传输
 
+
+
+
 # 原来的 /ask 保持不变，下面新增一个流式端点
 @app.post("/ask/stream")
-def ask(req: AskReq):
+def ask_stream(req: AskReq):
     q = req.question.strip()
     if not q:
         raise HTTPException(status_code=400, detail="question 不能为空")
     
     def generate():
         # rag_full.ask_stream 是同步生成器，每次 yield 一个字典
-        for event in rag_full.ask_stream(app.state.col, q):
+        for event in rag_full.ask_stream(app.state.col, q,history=req.history or []):
             # 转成 SSE 格式：data: {...}\n\n
             yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
     

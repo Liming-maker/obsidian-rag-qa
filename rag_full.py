@@ -108,17 +108,51 @@ def retrieve(col,question,k=TOP_K):
     for d,m in zip(res["documents"][0],res["metadatas"][0])
   ]
 
+#---------- 历史裁剪：限制轮数与 token ----------
+
+def trim_history(history, max_rounds=5, max_tokens=4000):
+    """
+    history: [{"role":"user","content":"..."}, {"role":"assistant","content":"..."}, ...]
+    max_rounds: 保留最近几轮（1轮=user+assistant）
+    max_tokens: 粗略 token 上限（按字符数/4估算）
+    """
+    if not history:
+        return []
+    
+    # 1. 先按轮数截断：只留最后 max_rounds*2 条消息
+    max_msgs = max_rounds * 2
+    if len(history) > max_msgs:
+        history = history[-max_msgs:]
+    
+    # 2. 再按 token 数截断（从最旧的开始丢）
+    # 简单估算：1 token ≈ 4 个字符（中英文混合粗略估计）
+    def token_count(text):
+        return len(text) // 4
+    
+    total_tokens = sum(token_count(m.get("content", "")) for m in history)
+    while total_tokens > max_tokens and len(history) >= 2:
+        # 丢掉最旧的一轮（2条消息）
+        history = history[2:]
+        total_tokens = sum(token_count(m.get("content", "")) for m in history)
+    
+    return history
+
 # ---------- 4) 拼 prompt ----------
-def build_messages(question,hits):
+def build_messages(question,hits,history=None):
   chunks_text = "\n\n".join(
       f"[片段 {i + 1}]\n来源: {h['source']}\n{h['text']}"
       for i, h in enumerate(hits)
   )
   user_content = f"【笔记片段】\n{chunks_text}\n\n【问题】\n{question}"
-  return [
-      {"role": "system", "content": SYSTEM_RULES},
-      {"role": "user", "content": user_content},
-  ]
+
+  messages = [{"role": "system", "content": SYSTEM_RULES}]
+  if history:
+          messages.extend(history)
+      
+      # 最后加上当前问题（带上下文）
+  messages.append({"role": "user", "content": user_content})
+  return messages
+  
 
 # ---------- 5) 校验：不信任模型输出 ----------
 
@@ -169,15 +203,20 @@ def ask(col,question):
 
 
 # ---------- 7) 流式主链路（新增） ----------
-def ask_stream(col, question):
+def ask_stream(col, question,history=None):
     """
-    流式生成器：逐步产出字典事件
+    流式生成器：逐步产出字典事件,支持历史消息
     事件类型：
       - {"type": "sources", "sources": [...]}        # 检索到的来源列表
       - {"type": "token", "content": "..."}          # 模型生成的一个文本片段
       - {"type": "check", "check": {...}}            # 校验结果
       - {"type": "error", "detail": "..."}           # 错误信息
     """
+
+    history = history or []
+    # 裁剪历史
+    history = trim_history(history, max_rounds=5, max_tokens=4000)
+
     # 1. 检索（同步，和原来一样）
     hits = retrieve(col, question)
     print(f"[3/4] 召回 {len(hits)} 个片段：{[h['source'] for h in hits]}")
@@ -192,10 +231,13 @@ def ask_stream(col, question):
         check = {"ok": True, "abstain": True, "cited": [], "notes": "无召回片段，直接拒答"}
         yield {"type": "token", "content": answer}
         yield {"type": "check", "check": check}
+         # 多轮：把当前问答也返回给前端存历史
+        yield {"type": "history", "role": "user", "content": question}
+        yield {"type": "history", "role": "assistant", "content": answer}
         return
     
     # 2. 拼 prompt
-    messages = build_messages(question, hits)
+    messages = build_messages(question, hits,history)
     
     # 3. 流式调用 DeepSeek / OpenAI 兼容接口
     try:
@@ -247,7 +289,9 @@ def ask_stream(col, question):
         # 5. 完整答案收集完毕，做校验
         check = verify(full_answer, hits)
         yield {"type": "check", "check": check}
-        
+        # 返回完整的对话给前端
+        yield {"type": "history", "role": "user", "content": question}
+        yield {"type": "history", "role": "assistant", "content": full_answer}
     except requests.exceptions.RequestException as e:
         yield {"type": "error", "detail": f"请求异常: {str(e)}"}
     except Exception as e:
