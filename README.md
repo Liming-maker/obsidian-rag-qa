@@ -17,7 +17,7 @@
 
 前置条件：Docker Desktop（Windows/macOS）或 Docker Engine + Compose v2。
 
-1. 复制 `.env.example` 为 `.env`，填入 `DEEPSEEK_API_KEY`。
+1. 更改 `.env.example` 为 `.env`，填入 `DEEPSEEK_API_KEY`。
 2. Windows 双击 `start.bat`；macOS/Linux 运行 `bash start.sh`。
    （等价命令：`docker compose up -d --build`）
 3. 打开 <http://localhost:8000>。
