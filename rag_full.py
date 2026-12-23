@@ -11,14 +11,17 @@ import requests
 import chromadb
 
 from dotenv import load_dotenv
-load_dotenv()
-#使用dotenv来读取.env中的虚拟环境变量的值
+#使用dotenv来读取.env中的虚拟环境变量的值；容器内由 docker-compose 直接注入环境变量
 
 # --------- 配置 ---------
+# 以文件所在目录为基准，保证从任意工作目录启动都能找到数据（容器内 WORKDIR=/app）
+BASE_DIR=Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
 
-NOTES_DIR=Path(os.getenv("OBSIDIAN_NOTES","./notes"))
-CHUNK_FILE=Path("./chunks.jsonl")
-DB_PATH="./chroma_db"
+# 所有路径均可用环境变量覆盖：容器把向量库放到持久卷 /app/data 下
+NOTES_DIR=Path(os.getenv("OBSIDIAN_NOTES", str(BASE_DIR / "notes")))
+CHUNK_FILE=Path(os.getenv("CHUNK_FILE", str(BASE_DIR / "chunks.jsonl")))
+DB_PATH=os.getenv("CHROMA_DB_PATH", str(BASE_DIR / "chroma_db"))
 COLLECTION="notes"
 TOP_K=5
 
@@ -63,6 +66,7 @@ def build_chunks():
       chunks.append({"title":title,"text":text,"source":str(p)})
   if not chunks:
     raise ValueError("切片为空：笔记太短或者只有标题")
+  CHUNK_FILE.parent.mkdir(parents=True, exist_ok=True)
   with CHUNK_FILE.open("w",encoding="utf-8") as f:
     for c in chunks:
       f.write(json.dumps(c,ensure_ascii=False) + "\n")
@@ -72,6 +76,7 @@ def build_chunks():
 # ---------- 2) ChromaDB 建库：命令行每次重建；Web 服务复用 ----------
 
 def init_db(rebuild=False):
+  Path(DB_PATH).mkdir(parents=True, exist_ok=True)
   client=chromadb.PersistentClient(path=DB_PATH)
   if rebuild:
     try:

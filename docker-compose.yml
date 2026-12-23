@@ -1,0 +1,39 @@
+# 一键启动：docker compose up -d --build
+# Compose 会自动读取项目根目录的 .env 做变量插值（只把下列 3 个变量传进容器，不整体挂载 .env）
+# 固定项目名，避免中文目录名导致 project/volume 名称在不同环境下漂移
+name: obsidian-rag-qa
+
+services:
+  rag:
+    build:
+      context: .
+      args:
+        # 国内拉不动 Docker Hub 时，在 .env 里设置 BASE_IMAGE=<加速源>/library/python:3.12-slim
+        BASE_IMAGE: ${BASE_IMAGE:-python:3.12-slim}
+    image: obsidian-rag-qa:latest
+    container_name: obsidian-rag-qa
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+      OBSIDIAN_NOTES: /app/notes
+      CHROMA_DB_PATH: /app/data/chroma_db
+      CHUNK_FILE: /app/data/chunks.jsonl
+      REBUILD_INDEX: ${REBUILD_INDEX:-false}
+    volumes:
+      # 本机 Obsidian 笔记（只读）。换目录时设置 NOTES_DIR 环境变量
+      - ${NOTES_DIR:-./notes}:/app/notes:ro
+      # 向量库持久化：容器重建不会丢索引，首次启动自动建库
+      - chroma-data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 24
+      start_period: 90s
+
+volumes:
+  chroma-data:

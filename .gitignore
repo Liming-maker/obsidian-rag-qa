@@ -233,3 +233,5 @@ venv/
 .venv/
 __pycache__/
 *.pyc
+# Docker 离线 ONNX 模型缓存（约 88MB，不提交）
+.cache/

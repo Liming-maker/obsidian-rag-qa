@@ -1,0 +1,33 @@
+# 密钥绝不进入构建上下文
+.env
+.env.*
+!.env.example
+
+# 本机虚拟环境（423MB）与缓存
+venv/
+.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 本机向量库（容器内首次启动会自建，并由 volume 持久化）
+chroma_db/
+*.sqlite3
+*.sqlite3-wal
+
+# 评测产物、文档、脚本：不属于运行时
+.git/
+.gitignore
+.gitattributes
+/README.md
+/eval_report.md
+eval_*.json
+eval_report.md
+*.bat
+*.sh
+Dockerfile
+docker-compose.yml
+
+# 只保留解压后的模型文件，不打包 83MB 的压缩包
+**/onnx.tar.gz

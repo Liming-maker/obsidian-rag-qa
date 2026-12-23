@@ -1,5 +1,6 @@
 import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 import json
 import time
 
@@ -15,13 +16,16 @@ from typing import Optional,Dict,List
 
 import rag_full  # 复用你的检索+问答主链路
 
-load_dotenv()
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
 
 
 # 启动时建一次库，挂到 app.state，避免每问一次重建向量库
+# 首次启动（空卷）init_db 会自动全量建库；笔记更新后设 REBUILD_INDEX=true 强制重建
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.col = rag_full.init_db(rebuild=False)  # 首次可改 True 建库
+    rebuild = os.getenv("REBUILD_INDEX", "false").lower() in ("1", "true", "yes", "on")
+    app.state.col = rag_full.init_db(rebuild=rebuild)
     yield
 
 
@@ -74,8 +78,8 @@ def ask_stream(req: AskReq):
 
 @app.get("/")
 def index():
-    return FileResponse("static/index.html")
+    return FileResponse(BASE_DIR / "static" / "index.html")
 
 
 # 挂载必须是最后注册的路由，否则会抢先吞掉 /ask
-app.mount("/static", StaticFiles(directory="static", html=True), name="static")
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static", html=True), name="static")

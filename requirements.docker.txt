@@ -1,0 +1,15 @@
+# 只列运行所需的直接依赖 + 必须锁定的间接依赖。
+# 不要直接用 requirements.txt：它是 Windows 上 pip freeze 的全量快照，
+# 含 pywin32 / pythonnet / pywebview 等仅 Windows 可安装的包，Linux 镜像会安装失败。
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+requests==2.34.2
+python-dotenv==1.2.4
+chromadb==1.5.9
+
+# 锁定间接依赖，避免 pip 解析到与 chromadb 1.5.9 不兼容的新版本。
+# chromadb 只声明 tokenizers>=0.13.2；新版 tokenizers 移除了 Tokenizer.enable_truncation，
+# 会让 ONNXMiniLM_L6_V2 报 AttributeError。以下版本与本机 venv 已验证组合一致。
+tokenizers==0.23.3
+onnxruntime==1.32.0
+numpy==2.5.5
