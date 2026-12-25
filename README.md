@@ -50,16 +50,6 @@ docker compose down -v                          # 连向量库一起删除（下
 ```
 `PORT` 可在 `.env` 中修改以更换宿主机端口。健康端点：`GET /health`。
 
-### 故障排查（国内网络）
-| 现象 | 根因 | 处理 |
-| --- | --- | --- |
-| `ERROR resolve image config for docker-image://docker.io/docker/dockerfile:1`，随后 `Head https://registry-1.docker.io/...` 超时 | Dockerfile 顶部的 `# syntax=docker/dockerfile:1` 让 BuildKit 去 Docker Hub 拉取外部 frontend 镜像 | 已移除该指令，改用 BuildKit 内置 frontend。本文件不含需要外部 frontend 的语法，不要再加回去 |
-| `FROM python:3.12-slim` 拉取超时 | Docker Hub 直连不通且未配 registry-mirrors | 在 `.env` 设置 `BASE_IMAGE=hub.rat.dev/library/python:3.12-slim`（已作为默认值写入 `.env.example`）；也可在 Docker Desktop → Settings → Docker Engine 配置 `registry-mirrors` 后重启 |
-| `AttributeError: 'tokenizers.Tokenizer' object has no attribute 'enable_truncation'` | chromadb 1.5.9 只声明 `tokenizers>=0.13.2`，pip 装到的新版 tokenizers 移除了该 API | 已在 `requirements.docker.txt` 钉死 `tokenizers==0.23.3`（连同 `onnxruntime==1.32.0`、`numpy==2.5.5`），与本机已验证组合一致 |
-| 脚本提示 "Docker 未运行" | Docker Desktop / daemon 未就绪 | 启动 Docker Desktop，等托盘图标稳定后再运行 |
-
-`BASE_IMAGE` 是 `docker compose build` 的构建参数：网络通畅或已配置加速器时，改回 `python:3.12-slim` 即可；若本地已有该镜像，BuildKit 不会重新拉取。
-
 ## 目录
 - `hello_llm.py` 第一次 API 调用
 - `structured_output.py` 结构化输出示例
