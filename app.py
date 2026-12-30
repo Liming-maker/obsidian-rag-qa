@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 import json
 import time
+import agent
 
 import requests
 from dotenv import load_dotenv
@@ -15,6 +16,7 @@ from fastapi.responses import StreamingResponse#流式输出
 from typing import Optional,Dict,List
 
 import rag_full  # 复用你的检索+问答主链路
+import native_tools
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
@@ -26,6 +28,7 @@ load_dotenv(BASE_DIR / ".env")
 async def lifespan(app: FastAPI):
     rebuild = os.getenv("REBUILD_INDEX", "false").lower() in ("1", "true", "yes", "on")
     app.state.col = rag_full.init_db(rebuild=rebuild)
+    native_tools.col = app.state.col
     yield
 
 
@@ -73,6 +76,29 @@ def ask_stream(req: AskReq):
             # 转成 SSE 格式：data: {...}\n\n
             yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
     
+    return StreamingResponse(generate(), media_type="text/event-stream")
+
+#新增agent调用端点
+@app.post("/agent/ask")
+def agent_ask(req: AskReq):
+    q = req.question.strip()
+    if not q:
+        raise HTTPException(status_code=400, detail="question 不能为空")
+    result = agent.ask_agent(q,req.history or [])
+    return {"answer": result["answer"], "sources": result["sources"], "source": result["sources"]}
+
+#要使用流式输出的话需要重写链路，而前端只能接收生成器形式的结果，因此将结果封装成生成器格式
+@app.post("/agent/ask/stream")
+def agent_ask_stream(req: AskReq):
+    q = req.question.strip()
+    if not q:
+        raise HTTPException(status_code=400, detail="question 不能为空")
+    result = agent.ask_agent(q,req.history or [])
+    def generate():
+        yield f"data: {json.dumps({'type': 'sources', 'sources': result['sources']}, ensure_ascii=False)}\n\n"
+        yield f"data: {json.dumps({'type': 'token', 'content': result['answer']}, ensure_ascii=False)}\n\n"
+        yield f"data: {json.dumps({'type': 'history', 'role': 'user', 'content': q}, ensure_ascii=False)}\n\n"
+        yield f"data: {json.dumps({'type': 'history', 'role': 'assistant', 'content': result['answer']}, ensure_ascii=False)}\n\n"
     return StreamingResponse(generate(), media_type="text/event-stream")
 
 

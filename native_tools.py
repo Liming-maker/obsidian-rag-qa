@@ -1,9 +1,11 @@
 import json
 import rag_full
 
-col = rag_full.init_db(rebuild=False)
+col =None
 
 def search_notes(query):
+    if col is None:
+        raise RuntimeError("向量库尚未绑定，请先启动 app.py")
     return rag_full.retrieve(col, query)
 
 
@@ -14,7 +16,7 @@ def append_note(content):
         f.write("\n\n" + content.strip() + "\n")
     return {"ok": True, "path": str(path)}
 
-if __name__ == "__&#8203;main__":
+if __name__ == "__main__":
   hits = search_notes("RAG")
   print(json.dumps(hits, ensure_ascii=False, indent=2))
 
