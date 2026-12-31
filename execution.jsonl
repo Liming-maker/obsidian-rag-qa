@@ -1,0 +1,3 @@
+{"attempt": 1, "ok": false, "error": "sources 必须是数组"}
+{"attempt": 2, "ok": true, "result": {"answer": "你叫小闯关", "sources": []}}
+{"attempt": 1, "ok": true, "result": {"answer": "你叫小闯关", "sources": []}}
