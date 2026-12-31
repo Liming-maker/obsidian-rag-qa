@@ -60,9 +60,6 @@ def ask(req: AskReq):
     }
 #这里return的是一个对象，但是在传输给前端的过程中会自己进行JSONstringify转化为json字符串传输
 
-
-
-
 # 原来的 /ask 保持不变，下面新增一个流式端点
 @app.post("/ask/stream")
 def ask_stream(req: AskReq):
@@ -87,7 +84,7 @@ def agent_ask(req: AskReq):
     result = agent.ask_agent(q,req.history or [])
     return {"answer": result["answer"], "sources": result["sources"], "source": result["sources"]}
 
-#要使用流式输出的话需要重写链路，而前端只能接收生成器形式的结果，因此将结果封装成生成器格式
+#要使用流式输出的话需要重写链路，要沿用前端的流式输出代码，因此将结果封装成生成器格式
 @app.post("/agent/ask/stream")
 def agent_ask_stream(req: AskReq):
     q = req.question.strip()
